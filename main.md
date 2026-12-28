@@ -356,7 +356,7 @@ Deze meldingen gaan over de vorm van het bestand: welke elementen er mogen staan
 | Decimaal element … mag maximaal 3 decimalen bevatten (waarschuwing) | Er staan meer dan 3 cijfers achter de punt. | Rond af op 3 decimalen. |
 | 'gml:pos' / 'gml:posList' … | De coördinaten zijn onjuist geschreven. | Schrijf X en Y met een spatie ertussen en een punt als decimaalteken. |
 
-## Objecten en verwijzingen[](../../RibX.Validator.Core/XsdValidator/)
+## Objecten en verwijzingen
 
 | Melding | Betekenis | Wat te doen |
 | --- | --- | --- |
