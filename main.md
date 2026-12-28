@@ -302,6 +302,143 @@ Redeneren:
 
 Vraag-gebaseerde rapportage met indeling, samenvatting, overzichten, afbeeldingen 
 
+# Meldingen van de RibX Validator
+
+De validator controleert een RibX-bestand en geeft per gevonden punt een melding, met het regelnummer in het bestand waar het om gaat. Lees de melding, zoek de regel op in het bestand en pas de gegevens aan in het systeem waarmee het bestand is gemaakt.
+
+| Soort | Betekenis |
+| --- | --- |
+| **Algehele fout** | Het bestand kon niet (helemaal) gecontroleerd worden. Los dit eerst op en valideer opnieuw. |
+| **Fout** | Het bestand voldoet op dit punt niet aan de RibX-afspraken en moet worden aangepast. |
+| **Waarschuwing** | Mogelijk niet juist. Controleer het; als het klopt, hoeft u niets te doen. |
+
+In de meldingen staan de RibX-elementen met hun code. Bij waarnemingen (ZC) gaat het om:
+
+| Element | Betekenis |
+| --- | --- |
+| A | Hoofdcode |
+| B, C, O | Karakterisering 1, 2 en 3 |
+| D, E | Kwantificering 1 en 2 |
+| F | Opmerking |
+| G, H | Klokstand 1 en 2 |
+| I | Afstand (meters) |
+| J | Code doorlopend defect (bijv. A1, B1, C1) |
+| L | Beschreven plaats |
+| M | Fotoreferentie |
+| N | Videoreferentie (`bestand.ext\|uu:mm:ss`) |
+
+## Algehele fouten
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Geen validator beschikbaar voor bestand type '…' | Het bestand is geen RibX 1.5.1 (element A6). | Lever een RibX 1.5.1-bestand aan. |
+| Bestand type niet gevonden in xml bestand | Element A6 (bestandstype) ontbreekt. | Zorg dat A6 is ingevuld. |
+| Ongeldige XML op regel … | Het bestand is geen geldige XML, bijv. een niet afgesloten element. | Herstel het bestand op die regel, of maak het opnieuw aan. |
+| Exception tijdens validatie: … | Er ging iets mis in de validator zelf. | Meld dit via "Meld een bug", met het bestand. |
+
+## Opbouw van het bestand
+
+Deze meldingen gaan over de vorm van het bestand: welke elementen er mogen staan en hoe waarden geschreven moeten worden.
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Root element moet 'DATA' zijn | Het bestand begint niet met het element DATA. | Controleer of het een RibX-bestand is. |
+| Onbekend element / Onverwacht element '…' | Dit element bestaat niet in RibX of staat op de verkeerde plek. | Verwijder het element of zet het op de juiste plek. |
+| Verplicht element … ontbreekt | Een verplicht gegeven ontbreekt. | Vul het gegeven in. |
+| Element … mag maximaal … keer voorkomen | Het gegeven staat er te vaak in. | Laat de dubbele weg. |
+| Element … is leeg | Een element zonder waarde, zoals `<ABC></ABC>`. | Vul een waarde in of laat het element weg. |
+| … heeft ongeldige waarde '…'. Toegestaan: … | De waarde staat niet in de codelijst. | Kies een van de genoemde waarden. |
+| … heeft waarde 'Z', maar ontbreekt verplicht attribuut | Bij "Anders" (Z) hoort een omschrijving. | Vul de omschrijving in. |
+| … moet exact … teken(s) bevatten / voldoet niet aan het vereiste formaat | De lengte of schrijfwijze klopt niet. | Pas de waarde aan het gevraagde formaat aan. |
+| … bevat geen geldige datum / tijd | Datum of tijd is onjuist geschreven of bestaat niet. | Gebruik `jjjj-mm-dd` voor een datum en `uu:mm:ss` voor een tijd. |
+| … moet een geheel / decimaal getal zijn | De waarde is geen getal. | Vul een getal in. |
+| … gebruikt een komma als decimaal scheidingsteken | Decimalen zijn met een komma geschreven. | Gebruik een punt, bijv. `12.5`. |
+| Decimaal element … mag maximaal 3 decimalen bevatten (waarschuwing) | Er staan meer dan 3 cijfers achter de punt. | Rond af op 3 decimalen. |
+| 'gml:pos' / 'gml:posList' … | De coördinaten zijn onjuist geschreven. | Schrijf X en Y met een spatie ertussen en een punt als decimaalteken. |
+
+## Objecten en verwijzingen[](../../RibX.Validator.Core/XsdValidator/)
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Meerdere stortbonnen / calamiteiten / stagnaties met zelfde referentie | Een referentie komt twee keer voor. | Geef elke stortbon, calamiteit en stagnatie een eigen referentie. |
+| Datum-Tijd aankomst / vertrek van calamiteit ligt voor … | De volgorde melding, aankomst, vertrek klopt niet. | Controleer de datums en tijden van de calamiteit. |
+| … bevat geen stortbon / stagnatie / calamiteit met referentie '…' | Er wordt verwezen naar iets dat niet in het bestand staat. | Neem het ontbrekende onderdeel op of corrigeer de verwijzing. |
+| Verplicht element … ontbreekt bij geïnspecteerde / gereinigde leiding, put of kolk | Bij een behandeld object ontbreekt een verplicht gegeven. | Vul het gegeven in. |
+| Optioneel element … ontbreekt (waarschuwing) | Een gewenst, maar niet verplicht gegeven ontbreekt, bijv. de BOB. | Vul het in als het bekend is. |
+| … heeft element …XD (niet behandeld) maar heeft wel waarnemingen | Het object is als niet behandeld gemeld, maar heeft toch waarnemingen. | Controleer of het object behandeld is. |
+| Element … (Breedte) ontbreekt terwijl vorm niet rond is | Bij een niet-ronde vorm hoort ook een breedte. | Vul de breedte in. |
+| Soort lining is aanwezig, maar materiaal lining ontbreekt (of andersom) | Lining en liningmateriaal horen samen. | Vul beide in, of geen van beide. |
+| Knooppuntreferentie … heeft geen locatie gegevens | De leiding verwijst naar een knooppunt zonder coördinaten. | Neem de locatie van het knooppunt op. |
+| Beginknooppunt komt niet overeen met knooppuntreferentie 1 of 2 | Het beginknooppunt is geen van beide knooppunten van de leiding. | Corrigeer het beginknooppunt. |
+| Element …BA (Norm) … komt niet overeen met 'EN 13508-2:2003+A1:2011 \| Leidraad RIONED' (waarschuwing) | Er is een andere norm opgegeven dan de Leidraad RIONED. | Controleer of de juiste norm is gebruikt. |
+| Andere kolk in bestand aanwezig binnen 0,3m van kolk (waarschuwing) | Twee kolken liggen vrijwel op dezelfde plek. | Controleer of het om een dubbele kolk gaat. |
+
+## Waarnemingen
+
+### Code en karakteriseringen
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Onbekende hoofdcode '…' | De hoofdcode bestaat niet bij dit soort object (leiding, put, kolk). | Gebruik een geldige hoofdcode. |
+| Karakterisering 1/2/3 is verplicht | Bij deze code hoort een karakterisering; de melding noemt de mogelijke codes. | Vul een van de genoemde codes in. |
+| Karakterisering … is niet toegestaan | Bij deze code hoort geen (tweede of derde) karakterisering. | Laat de karakterisering weg. |
+| '…' is geen geldige karakterisering … | De code hoort niet bij deze hoofdcode of karakterisering 1. | Kies een van de genoemde codes. |
+| Waarneming '…' is niet toegestaan bij dit object | De waarneming past niet bij het object, bijv. bij het materiaal van de leiding. | Controleer de waarneming en de gegevens van het object. |
+
+### Waarden bij de waarneming
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Verplicht element 'I' (Afstand) ontbreekt | Bij leidingen en putten hoort bij elke waarneming een afstand. | Vul de afstand in. |
+| Afstand 'I' … is groter dan de verwachte inspectielengte ABQ (waarschuwing) | De waarneming ligt voorbij de opgegeven inspectielengte. | Controleer de afstand en de inspectielengte. |
+| Kwantificering 1/2 is verplicht / niet toegestaan / hier niet van toepassing | Bij deze waarneming hoort wel of juist geen waarde. | Vul de waarde in of laat haar weg. |
+| Kwantificering … ligt onder het minimum / boven het maximum | De waarde valt buiten het toegestane bereik. | Controleer de waarde. |
+| Kwantificering … heeft … decimalen | Er staan meer cijfers achter de punt dan toegestaan. | Rond af. |
+| Kwantificering … is geen geldig getal / bevat een komma | De waarde is geen getal of heeft een komma. | Vul een getal in met een punt als decimaalteken. |
+| Kwantificering … moet … zijn / komt niet overeen met … | Er wordt een vaste waarde verwacht, of de waarde moet gelijk zijn aan een gegeven van het object. | Neem de genoemde waarde over. |
+| Kwantificering: kan '…' niet beoordelen — headerveld ontbreekt (waarschuwing) | Er ontbreekt een gegeven van het object om de waarde te kunnen controleren. | Vul het gegeven van het object in. |
+| Element 'G' (Klokstand 1/2) is niet toegestaan / is een verplichte waarde | Bij deze waarneming hoort wel of juist geen klokstand. | Vul de klokstand in of laat haar weg. |
+| Element 'F' (Opmerking) is verplicht | Bijv. bij "Anders" (Z) hoort een toelichting. | Vul een opmerking in. |
+| Verplicht element 'L' (Beschreven plaats) ontbreekt | Bij deze waarneming hoort een beschrijving van de plaats. | Vul de plaats in. |
+
+### Foto en video
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Element 'M' (Fotoreferentie) is verplicht | Bij deze waarneming hoort een foto. | Voeg de fotoreferentie toe. |
+| Element 'M' (Fotoreferentie) is verplicht …: kwantificering 1 (D) is …, een foto is verplicht vanaf … | Bij deze waarde is een foto verplicht; de melding noemt de ingevulde waarde en de grens, bijv. "kwantificering 1 (D) is 25 %, een foto is verplicht vanaf 10 %". | Voeg de fotoreferentie toe, of controleer de kwantificering. |
+| Minimaal één waarneming … met foto is verplicht in deze inspectie | Van deze waarneming moet in de inspectie minstens één keer een foto zijn. | Voeg bij ten minste één van deze waarnemingen een foto toe. |
+| Element 'M' (Fotoreferentie) is niet toegestaan | Bij deze waarneming hoort geen foto. | Laat de foto weg. |
+| Fotoreferentie … heeft geen bestandsnaam / geen extensie / een onbekende extensie | De bestandsnaam van de foto klopt niet. | Gebruik een bestandsnaam met een toegestane extensie, zoals `.jpg`. |
+| Verplicht element 'N' (Referentievideo) ontbreekt | Bij inspecties van leidingen en putten hoort een videoreferentie. | Voeg de videoreferentie toe. |
+| Referentievideo … heeft een onjuist formaat | De videoreferentie is niet als `bestand.ext\|uu:mm:ss` geschreven. | Schrijf bijv. `Video1.mp4\|00:05:33`. |
+| Referentievideo … heeft geen bestandsnaam / geen extensie / een onbekende extensie | De bestandsnaam van de video klopt niet. | Gebruik een bestandsnaam met een toegestane extensie, zoals `.mp4`. |
+
+### Doorlopende defecten
+
+Een doorlopend defect begint met een aanmelding (A1), kan wijzigingen hebben (C1) en eindigt met een afmelding (B1).
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Ongeldige code '…' bij Doorlopend defect code 'J' | De code begint niet met een hoofdletter A, B of C. | Gebruik A, B of C (hoofdletter) gevolgd door een nummer. |
+| Element 'J' … is ongeldig — moet beginnen met A, B of C, gevolgd door een nummer | Het nummer ontbreekt. | Voeg het nummer toe, bijv. A1. |
+| Doorlopend defect '…' heeft geen afsluitende waarneming (B…) | Er is een aanmelding of wijziging zonder afmelding. | Voeg de afmelding toe. |
+| Doorlopend defect '…' heeft geen openende waarneming (A…) | Er is een afmelding of wijziging zonder aanmelding. | Voeg de aanmelding toe. |
+| Doorlopend defect … ligt op … m, vóór de aanmelding | Een afmelding of wijziging ligt voor de aanmelding. | Controleer de afstanden. |
+| Doorlopend defect wijziging … ligt op … m, ná de afmelding | Een wijziging ligt na de afmelding. | Controleer de afstanden. |
+| Doorlopend defect '…' heeft hoofdcode …, maar de aanmelding A… heeft hoofdcode … | Aanmelding, wijziging en afmelding horen bij hetzelfde defect en hebben dezelfde hoofdcode. | Corrigeer de hoofdcode of het nummer. |
+| Doorlopend defect code '…' komt meer dan 1x voor | Een aanmeldings- of afmeldingsnummer is dubbel gebruikt. | Geef elk doorlopend defect een eigen nummer. |
+
+### Combinatiewaarnemingen
+
+Sommige waarnemingen vragen om een tweede waarneming op dezelfde plek, bijv. een instekende inlaat om een inlaat (aansluiting) op dezelfde afstand en klokstand. Een klokstand van 12 tot 12 geldt als rondom.
+
+| Melding | Betekenis | Wat te doen |
+| --- | --- | --- |
+| Combinatie waarneming bij …, geen bijbehorende … waarneming aanwezig | De bijbehorende waarneming ontbreekt. Bij "en" (+) noemt de melding welke ontbreekt. | Voeg de genoemde waarneming toe op dezelfde afstand. |
+| Combinatie waarneming … gevonden op … m, maar klokstand … overlapt niet met klokstand … | De bijbehorende waarneming is er wel, maar op een andere klokstand. | Controleer de klokstanden. |
+| Combinatie waarneming … gevonden maar niet op exacte afstand (waarschuwing) | De bijbehorende waarneming ligt tot 0,25 m verderop. | Controleer de afstanden. |
+
 # Details GWSW Apps
 
 ## Aandachtspunten export OroX-bestand
